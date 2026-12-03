@@ -121,7 +121,7 @@ export function MobileControls({
 
   return (
     <div
-      className="game-canvas-lock pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-5"
+      className="game-canvas-lock pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4 [@media(max-height:480px)]:pb-2.5"
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Left Thumb Zone: Movement & Drop */}
@@ -133,13 +133,13 @@ export function MobileControls({
           onPointerUp={handleHoldUp('left')}
           onPointerCancel={handleHoldUp('left')}
           onLostPointerCapture={handleHoldUp('left')}
-          className={`flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-16 sm:w-16 ${
+          className={`flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-15 sm:w-15 [@media(max-height:480px)]:h-13 [@media(max-height:480px)]:w-13 ${
             pressed.left
               ? 'scale-95 border-sky-400 bg-slate-800/90 text-white'
               : 'border-slate-600/75 bg-slate-950/65 text-slate-100'
           }`}
         >
-          <ArrowLeft className="h-6 w-6 sm:h-7 sm:w-7" />
+          <ArrowLeft className="h-6 w-6" />
           <span className="mt-0.5 text-[9px] font-semibold tracking-wider text-slate-300">LEFT</span>
         </button>
 
@@ -150,13 +150,13 @@ export function MobileControls({
           onPointerUp={handleHoldUp('down')}
           onPointerCancel={handleHoldUp('down')}
           onLostPointerCapture={handleHoldUp('down')}
-          className={`flex h-13 w-12 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-14 sm:w-14 ${
+          className={`flex h-13 w-12 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-14 sm:w-14 [@media(max-height:480px)]:h-12 [@media(max-height:480px)]:w-12 ${
             pressed.down
               ? 'scale-95 border-sky-400 bg-slate-800/90 text-white'
               : 'border-slate-700/75 bg-slate-950/60 text-slate-200'
           }`}
         >
-          <ArrowDown className="h-5 w-5 sm:h-6 sm:w-6" />
+          <ArrowDown className="h-5 w-5" />
           <span className="mt-0.5 text-[9px] font-semibold tracking-wider text-slate-400">DROP</span>
         </button>
 
@@ -167,25 +167,25 @@ export function MobileControls({
           onPointerUp={handleHoldUp('right')}
           onPointerCancel={handleHoldUp('right')}
           onLostPointerCapture={handleHoldUp('right')}
-          className={`flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-16 sm:w-16 ${
+          className={`flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-15 sm:w-15 [@media(max-height:480px)]:h-13 [@media(max-height:480px)]:w-13 ${
             pressed.right
               ? 'scale-95 border-sky-400 bg-slate-800/90 text-white'
               : 'border-slate-600/75 bg-slate-950/65 text-slate-100'
           }`}
         >
-          <ArrowRight className="h-6 w-6 sm:h-7 sm:w-7" />
+          <ArrowRight className="h-6 w-6" />
           <span className="mt-0.5 text-[9px] font-semibold tracking-wider text-slate-300">RIGHT</span>
         </button>
       </div>
 
       {/* Right Thumb Zone: Auto-Fire, Shield, Fire & Jump */}
-      <div className="pointer-events-auto flex flex-col items-end gap-2">
+      <div className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2">
         <button
           type="button"
           aria-pressed={autoFire}
           aria-label={autoFire ? 'Disable Auto Fire' : 'Enable Auto Fire'}
           onClick={onToggleAutoFire}
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold tracking-wide backdrop-blur-sm transition-colors ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold tracking-wide backdrop-blur-sm transition-colors ${
             autoFire
               ? 'border-amber-400/80 bg-amber-500/25 text-amber-200'
               : 'border-slate-700/80 bg-slate-950/65 text-slate-300 hover:border-slate-500'
@@ -204,7 +204,7 @@ export function MobileControls({
             onPointerUp={handleShieldUp}
             onPointerCancel={handleShieldUp}
             onPointerLeave={handleShieldUp}
-            className={`relative flex h-14 w-14 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-16 sm:w-16 ${
+            className={`relative flex h-14 w-14 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-15 sm:w-15 [@media(max-height:480px)]:h-13 [@media(max-height:480px)]:w-13 ${
               pressed.shield ? 'scale-95' : ''
             } ${
               hud.shieldActive
@@ -225,7 +225,7 @@ export function MobileControls({
               }`}
               style={{ height: `${Math.max(0, Math.min(1, shieldProgress)) * 100}%` }}
             />
-            <Shield className="relative z-10 h-5 w-5 sm:h-6 sm:w-6" />
+            <Shield className="relative z-10 h-5 w-5" />
             <span className="relative z-10 mt-0.5 font-mono text-[9px] font-bold tracking-wider tabular-nums">
               {shieldStatusText}
             </span>
@@ -239,13 +239,13 @@ export function MobileControls({
             onPointerUp={handleHoldUp('shoot')}
             onPointerCancel={handleHoldUp('shoot')}
             onLostPointerCapture={handleHoldUp('shoot')}
-            className={`flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-16 sm:w-16 ${
+            className={`flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 backdrop-blur-sm transition-transform duration-75 sm:h-15 sm:w-15 [@media(max-height:480px)]:h-13 [@media(max-height:480px)]:w-13 ${
               pressed.shoot || autoFire
                 ? 'scale-95 border-amber-400 bg-amber-500/30 text-amber-200'
                 : 'border-amber-500/75 bg-slate-950/70 text-amber-300'
             }`}
           >
-            <Crosshair className="h-5 w-5 sm:h-6 sm:w-6" />
+            <Crosshair className="h-5 w-5" />
             <span className="mt-0.5 text-[9px] font-semibold tracking-wider">FIRE</span>
           </button>
 
@@ -257,13 +257,13 @@ export function MobileControls({
             onPointerUp={handleHoldUp('jump')}
             onPointerCancel={handleHoldUp('jump')}
             onLostPointerCapture={handleHoldUp('jump')}
-            className={`flex h-16 w-16 flex-col items-center justify-center rounded-2xl border-2 transition-transform duration-75 sm:h-[70px] sm:w-[70px] ${
+            className={`flex h-16 w-16 flex-col items-center justify-center rounded-2xl border-2 transition-transform duration-75 sm:h-[68px] sm:w-[68px] [@media(max-height:480px)]:h-14 [@media(max-height:480px)]:w-14 ${
               pressed.jump
                 ? 'scale-95 border-sky-200 bg-sky-400 text-slate-950'
                 : 'border-sky-300/80 bg-sky-500/90 text-slate-950'
             }`}
           >
-            <ArrowUp className="h-7 w-7 stroke-[2.5]" />
+            <ArrowUp className="h-6 w-6 stroke-[2.5] sm:h-7 sm:w-7" />
             <span className="text-[10px] font-bold tracking-wider">JUMP</span>
           </button>
         </div>

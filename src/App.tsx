@@ -57,7 +57,9 @@ function createInitialHud(): HudSnapshot {
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const containerRef = useRef<HTMLElement | null>(null);
   const engineRef = useRef<IronCrownEngine | null>(null);
+  const dprRef = useRef<number>(1);
 
   const inputRef = useRef<InputState>({
     left: false,
@@ -256,21 +258,54 @@ export default function App() {
         }
 
         const updateCanvasSize = () => {
+          const container = containerRef.current;
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = window.innerWidth;
-          const h = window.innerHeight;
-          canvas.width = Math.floor(w * dpr);
-          canvas.height = Math.floor(h * dpr);
-          canvas.style.width = `${w}px`;
-          canvas.style.height = `${h}px`;
+          const w = Math.max(
+            300,
+            container?.clientWidth ||
+              window.visualViewport?.width ||
+              window.innerWidth
+          );
+          const h = Math.max(
+            240,
+            container?.clientHeight ||
+              window.visualViewport?.height ||
+              window.innerHeight
+          );
+          const targetW = Math.floor(w * dpr);
+          const targetH = Math.floor(h * dpr);
+          dprRef.current = dpr;
+          if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           engineRef.current?.resize(w, h);
         };
 
-        const engine = new IronCrownEngine(sprites, window.innerWidth, window.innerHeight);
+        const initW =
+          containerRef.current?.clientWidth ||
+          window.visualViewport?.width ||
+          window.innerWidth;
+        const initH =
+          containerRef.current?.clientHeight ||
+          window.visualViewport?.height ||
+          window.innerHeight;
+
+        const engine = new IronCrownEngine(sprites, initW, initH);
         engineRef.current = engine;
         updateCanvasSize();
         window.addEventListener('resize', updateCanvasSize);
+        window.addEventListener('orientationchange', updateCanvasSize);
+        window.visualViewport?.addEventListener('resize', updateCanvasSize);
+
+        let resizeObserver: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+          resizeObserver = new ResizeObserver(() => {
+            updateCanvasSize();
+          });
+          resizeObserver.observe(containerRef.current);
+        }
 
         setLoading(false);
         syncHudFromEngine();
@@ -297,6 +332,8 @@ export default function App() {
           currentInput.jumpPressed = false;
           currentInput.shieldPressed = false;
 
+          const dpr = dprRef.current;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           engine.render(ctx);
 
           const nextState = engine.getState();
@@ -313,6 +350,9 @@ export default function App() {
 
         return () => {
           window.removeEventListener('resize', updateCanvasSize);
+          window.removeEventListener('orientationchange', updateCanvasSize);
+          window.visualViewport?.removeEventListener('resize', updateCanvasSize);
+          resizeObserver?.disconnect();
         };
       } catch (err) {
         if (!cancelled) {
@@ -424,7 +464,10 @@ export default function App() {
   }, [clearInputs, handleRestart, handleStart, handleToggleMute, handleTogglePause]);
 
   return (
-    <main className="game-canvas-lock relative h-[100dvh] w-screen overflow-hidden bg-[#080D18]">
+    <main
+      ref={containerRef}
+      className="game-canvas-lock fixed inset-0 h-[100dvh] w-full overflow-hidden bg-[#080D18]"
+    >
       <canvas
         ref={canvasRef}
         className="block h-full w-full"

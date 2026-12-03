@@ -40,9 +40,14 @@ const DOUBLE_JUMP_VELOCITY = -690;
 const BASE_SCROLL_SPEED = 275;
 const MAX_SCROLL_SPEED = 530;
 const COMBO_WINDOW = 4.2;
+const MIN_LOGICAL_WIDTH = 680;
+const MIN_LOGICAL_HEIGHT = 560;
 
 export class IronCrownEngine {
   private sprites: GameSprites;
+  private viewportWidth = 1280;
+  private viewportHeight = 720;
+  private worldScale = 1;
   private width = 1280;
   private height = 720;
 
@@ -79,18 +84,38 @@ export class IronCrownEngine {
 
   constructor(sprites: GameSprites, width: number, height: number) {
     this.sprites = sprites;
-    this.width = Math.max(320, width);
-    this.height = Math.max(320, height);
+    this.applyViewportMetrics(width, height);
     this.records = loadHighScoreRecord();
     this.player = this.createInitialPlayer();
     this.initBackgroundLayers();
     this.resetWorld();
   }
 
-  public resize(width: number, height: number): void {
+  private applyViewportMetrics(viewportW: number, viewportH: number): {
+    prevWidth: number;
+    prevHeight: number;
+  } {
+    const prevWidth = this.width;
     const prevHeight = this.height;
-    this.width = Math.max(320, width);
-    this.height = Math.max(320, height);
+    this.viewportWidth = Math.max(300, viewportW);
+    this.viewportHeight = Math.max(240, viewportH);
+
+    // Zoom out camera proportionally on compact mobile viewports so players
+    // always have comfortable horizontal reaction distance and vertical clearance.
+    const nextScale = Math.min(
+      1,
+      this.viewportWidth / MIN_LOGICAL_WIDTH,
+      this.viewportHeight / MIN_LOGICAL_HEIGHT
+    );
+    this.worldScale = Math.max(0.35, nextScale);
+    this.width = this.viewportWidth / this.worldScale;
+    this.height = this.viewportHeight / this.worldScale;
+
+    return { prevWidth, prevHeight };
+  }
+
+  public resize(width: number, height: number): void {
+    const { prevWidth, prevHeight } = this.applyViewportMetrics(width, height);
     const dy = this.height - prevHeight;
     if (Math.abs(dy) > 1) {
       this.player.y += dy * 0.72;
@@ -106,6 +131,14 @@ export class IronCrownEngine {
         pk.y += dy * 0.72;
         pk.baseY += dy * 0.72;
       }
+    }
+
+    const maxPlayerX = Math.max(120, this.width * 0.66 - this.player.width);
+    this.player.x = Math.max(28, Math.min(maxPlayerX, this.player.x));
+
+    if (this.width > prevWidth) {
+      this.extendBackgroundLayers();
+      this.generateAhead();
     }
   }
 
@@ -160,7 +193,18 @@ export class IronCrownEngine {
 
   private initBackgroundLayers(): void {
     this.farTowers = [];
-    let fx = -80;
+    this.midGirders = [];
+    this.extendBackgroundLayers();
+  }
+
+  private extendBackgroundLayers(): void {
+    let fx =
+      this.farTowers.length > 0
+        ? this.farTowers[this.farTowers.length - 1].x +
+          this.farTowers[this.farTowers.length - 1].width +
+          24 +
+          Math.random() * 60
+        : -80;
     while (fx < this.width + 600) {
       const w = 70 + Math.random() * 110;
       this.farTowers.push({
@@ -173,8 +217,13 @@ export class IronCrownEngine {
       fx += w + 24 + Math.random() * 60;
     }
 
-    this.midGirders = [];
-    let mx = -60;
+    let mx =
+      this.midGirders.length > 0
+        ? this.midGirders[this.midGirders.length - 1].x +
+          this.midGirders[this.midGirders.length - 1].width +
+          90 +
+          Math.random() * 130
+        : -60;
     while (mx < this.width + 600) {
       const w = 48 + Math.random() * 68;
       this.midGirders.push({
@@ -1128,6 +1177,7 @@ export class IronCrownEngine {
   // ==================== RENDERING ====================
   public render(ctx: CanvasRenderingContext2D): void {
     ctx.save();
+    ctx.scale(this.worldScale, this.worldScale);
 
     if (this.shakeTimer > 0) {
       const mag = this.shakeMagnitude * (this.shakeTimer / 0.3);
